@@ -21,19 +21,25 @@ public class AuthController {
         this.authService = authService;
     }
 
+    // REGISTER
     @PostMapping("/register")
     public String register(
             @RequestBody RegisterRequest request,
             HttpServletRequest httpRequest) {
 
-        return authService.register(request, httpRequest);
+        String ipAddress = httpRequest.getRemoteAddr();
+
+        return authService.register(request, ipAddress);
     }
 
+    // LOGIN
     @PostMapping("/login")
     public AuthResponse login(
             @RequestBody LoginRequest request,
             HttpServletRequest httpRequest) {
 
-        return authService.login(request, httpRequest);
+        String ipAddress = httpRequest.getRemoteAddr();
+
+        return authService.login(request, ipAddress);
     }
 }

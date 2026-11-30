@@ -10,8 +10,6 @@ import com.jwt_auth_backend.repository.UserRepository;
 import com.jwt_auth_backend.repository.AuditLogRepository;
 import com.jwt_auth_backend.security.JwtService;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -36,65 +34,80 @@ public class AuthService {
     }
 
     // REGISTER USER
-    public String register(
-            RegisterRequest request,
-            HttpServletRequest httpRequest) {
+    public String register(RegisterRequest request, String ipAddress) {
 
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new RuntimeException("Email already exists");
         }
 
         User user = new User();
-
         user.setName(request.getName());
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
 
         User savedUser = userRepository.save(user);
 
-        // Save registration audit
         AuditLog auditLog = new AuditLog();
-
         auditLog.setUserId(savedUser.getId());
         auditLog.setName(savedUser.getName());
         auditLog.setEmail(savedUser.getEmail());
         auditLog.setAction("REGISTER");
-        auditLog.setIpAddress(httpRequest.getRemoteAddr());
+        auditLog.setIpAddress(ipAddress);
 
         auditLogRepository.save(auditLog);
 
         return "User registered successfully";
     }
 
-    // LOGIN USER
-    public AuthResponse login(
-            LoginRequest request,
-            HttpServletRequest httpRequest) {
+    // LOGIN USER - SUCCESS AND FAILURE AUDITING
+    public AuthResponse login(LoginRequest request, String ipAddress) {
 
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() ->
-                        new RuntimeException("Invalid email or password"));
+                .orElse(null);
 
+        // USER DOES NOT EXIST
+        if (user == null) {
+
+            AuditLog auditLog = new AuditLog();
+            auditLog.setEmail(request.getEmail());
+            auditLog.setAction("LOGIN_FAILED");
+            auditLog.setIpAddress(ipAddress);
+
+            auditLogRepository.save(auditLog);
+
+            throw new RuntimeException("Invalid email or password");
+        }
+
+        // CHECK PASSWORD
         boolean passwordMatches = passwordEncoder.matches(
                 request.getPassword(),
                 user.getPassword()
         );
 
+        // WRONG PASSWORD
         if (!passwordMatches) {
+
+            AuditLog auditLog = new AuditLog();
+            auditLog.setUserId(user.getId());
+            auditLog.setName(user.getName());
+            auditLog.setEmail(user.getEmail());
+            auditLog.setAction("LOGIN_FAILED");
+            auditLog.setIpAddress(ipAddress);
+
+            auditLogRepository.save(auditLog);
+
             throw new RuntimeException("Invalid email or password");
         }
 
-        // Generate JWT token
+        // SUCCESSFUL LOGIN
         String token = jwtService.generateToken(user.getEmail());
 
-        // Save login audit
         AuditLog auditLog = new AuditLog();
-
         auditLog.setUserId(user.getId());
         auditLog.setName(user.getName());
         auditLog.setEmail(user.getEmail());
         auditLog.setAction("LOGIN");
-        auditLog.setIpAddress(httpRequest.getRemoteAddr());
+        auditLog.setIpAddress(ipAddress);
 
         auditLogRepository.save(auditLog);
 
