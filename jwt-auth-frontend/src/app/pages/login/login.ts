@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 
 import { AuthService } from '../../services/auth.service';
+import { AdminService } from '../../services/admin.service';
 
 @Component({
   selector: 'app-login',
@@ -22,6 +23,7 @@ export class Login {
 
   constructor(
     private authService: AuthService,
+    private adminService: AdminService,
     private router: Router
   ) {}
 
@@ -34,14 +36,30 @@ export class Login {
       email: this.email,
       password: this.password
     }).subscribe({
+
       next: () => {
-        this.loading = false;
-        this.router.navigate(['/dashboard']);
+
+        this.adminService.getUsers().subscribe({
+
+          next: () => {
+            this.loading = false;
+            this.router.navigate(['/admin']);
+          },
+
+          error: () => {
+            this.loading = false;
+            this.router.navigate(['/dashboard']);
+          }
+
+        });
+
       },
+
       error: () => {
         this.loading = false;
         this.errorMessage = 'Invalid email or password';
       }
+
     });
   }
 }

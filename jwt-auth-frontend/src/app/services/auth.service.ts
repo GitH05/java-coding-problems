@@ -34,7 +34,7 @@ export class AuthService {
       data
     ).pipe(
       tap(response => {
-        localStorage.setItem('token', response.token);
+        localStorage.setItem('token', response.accessToken);
       })
     );
   }

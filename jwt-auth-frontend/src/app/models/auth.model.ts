@@ -1,3 +1,4 @@
+
 export interface RegisterRequest {
   name: string;
   email: string;
@@ -10,5 +11,6 @@ export interface LoginRequest {
 }
 
 export interface AuthResponse {
-  token: string;
+  accessToken: string;
+  tokenType: string;
 }

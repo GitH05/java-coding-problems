@@ -1,0 +1,184 @@
+
+<div class="admin-container">
+
+  <header class="admin-header">
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p>Manage users and monitor system activity</p>
+    </div>
+    <button class="logout-btn" (click)="logout()">Logout</button>
+  </header>
+
+  <div *ngIf="loading" class="message">
+    Loading admin dashboard...
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <ng-container *ngIf="!loading && !errorMessage">
+
+    <section class="stats-container">
+      <div class="stat-card">
+        <h3>Total Users</h3>
+        <p>{{ totalUsers }}</p>
+      </div>
+      <div class="stat-card">
+        <h3>Administrators</h3>
+        <p>{{ totalAdmins }}</p>
+      </div>
+      <div class="stat-card">
+        <h3>Successful Logins</h3>
+        <p>{{ totalLogins }}</p>
+      </div>
+      <div class="stat-card">
+        <h3>Failed Logins</h3>
+        <p>{{ failedLogins }}</p>
+      </div>
+    </section>
+
+    <!-- Registered Users -->
+    <section class="table-section">
+      <h2>Registered Users</h2>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Registered At</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of paginatedUsers">
+              <td>{{ user.id }}</td>
+              <td>{{ user.name }}</td>
+              <td>{{ user.email }}</td>
+              <td>
+                <span [class.admin-role]="user.role === 'ADMIN'">
+                  {{ user.role }}
+                </span>
+              </td>
+              <td>{{ user.createdAt | date:'medium' }}</td>
+            </tr>
+            <tr *ngIf="users.length === 0">
+              <td colspan="5">No users found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+
+        <label>
+          Rows per page:
+          <select
+            [value]="userPageSize"
+            (change)="changeUserPageSize($any($event.target).value)">
+            <option *ngFor="let size of pageSizeOptions" [value]="size">
+              {{ size }}
+            </option>
+          </select>
+        </label>
+
+        <span>
+          Showing
+          {{ users.length === 0 ? 0 : (userPage - 1) * userPageSize + 1 }}
+          -
+          {{ (userPage - 1) * userPageSize + paginatedUsers.length }}
+          of {{ users.length }}
+        </span>
+
+        <button
+          (click)="previousUserPage()"
+          [disabled]="userPage === 1">
+          Previous
+        </button>
+
+        <span>Page {{ userPage }} of {{ totalUserPages }}</span>
+
+        <button
+          (click)="nextUserPage()"
+          [disabled]="userPage >= totalUserPages">
+          Next
+        </button>
+
+      </div>
+    </section>
+
+    <!-- Login Activity -->
+    <section class="table-section">
+      <h2>Login & Activity History</h2>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>User</th>
+              <th>Email</th>
+              <th>Action</th>
+              <th>IP Address</th>
+              <th>Event Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let log of paginatedAuditLogs">
+              <td>{{ log.id }}</td>
+              <td>{{ log.name || 'Unknown' }}</td>
+              <td>{{ log.email }}</td>
+              <td>{{ log.action }}</td>
+              <td>{{ log.ipAddress }}</td>
+              <td>{{ log.eventTime | date:'medium' }}</td>
+            </tr>
+            <tr *ngIf="auditLogs.length === 0">
+              <td colspan="6">No activity records found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+
+        <label>
+          Rows per page:
+          <select
+            [value]="auditPageSize"
+            (change)="changeAuditPageSize($any($event.target).value)">
+            <option *ngFor="let size of pageSizeOptions" [value]="size">
+              {{ size }}
+            </option>
+          </select>
+        </label>
+
+        <span>
+          Showing
+          {{ auditLogs.length === 0 ? 0 : (auditPage - 1) * auditPageSize + 1 }}
+          -
+          {{ (auditPage - 1) * auditPageSize + paginatedAuditLogs.length }}
+          of {{ auditLogs.length }}
+        </span>
+
+        <button
+          (click)="previousAuditPage()"
+          [disabled]="auditPage === 1">
+          Previous
+        </button>
+
+        <span>Page {{ auditPage }} of {{ totalAuditPages }}</span>
+
+        <button
+          (click)="nextAuditPage()"
+          [disabled]="auditPage >= totalAuditPages">
+          Next
+        </button>
+
+      </div>
+    </section>
+
+  </ng-container>
+</div>

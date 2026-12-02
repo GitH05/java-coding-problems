@@ -1,3 +1,4 @@
+
 package com.jwt_auth_backend.entity;
 
 import jakarta.persistence.*;
@@ -20,11 +21,18 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    @Column(nullable = false)
+    private String role = "USER";
+
     private LocalDateTime createdAt;
 
     @PrePersist
     public void onCreate() {
         createdAt = LocalDateTime.now();
+
+        if (role == null || role.isBlank()) {
+            role = "USER";
+        }
     }
 
     public User() {
@@ -62,6 +70,14 @@ public class User {
         this.password = password;
     }
 
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -70,4 +86,3 @@ public class User {
         this.createdAt = createdAt;
     }
 }
-
