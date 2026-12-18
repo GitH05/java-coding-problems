@@ -8,14 +8,17 @@ public class Palindrome
 public static void PalindromeLogic(int num)
 {
 int temp =num;
-int remainder=0;
 int reverse=0;
 
+if (num < 0) {
+System.out.println("not a palindrome.");
+return;
+}
+  
 while(num>0)
 {
-remainder=num%10;
-reverse=(reverse * 10) + remainder;
-num=num/10;
+reverse= reverse * 10 + num%10;
+num /= 10;
 }
 if(temp==reverse)
 {
