@@ -6,19 +6,16 @@ class Solution {
 
         if (n < 1) {
             return false;
-        }
-        else if (n == 1) {
+        } else if (n == 1) {
             return true;
-        }
-        else {
+        } else {
             while (n % 2 == 0) {
                 n = n / 2;
             }
 
             if (n == 1) {
                 return true;
-            }
-            else {
+            } else {
                 return false;
             }
         }
@@ -40,8 +37,7 @@ public class PowerOfTwo {
         // Check power of two
         if (obj.isPowerOfTwo(n)) {
             System.out.println(n + " is a power of 2.");
-        }
-        else {
+        } else {
             System.out.println(n + " is not a power of 2.");
         }
 
