@@ -1,7 +1,6 @@
 import java.util.Scanner;
 
 class Solution {
-
     public boolean isPowerOfTwo(int n) {
 
         if (n < 1) {
