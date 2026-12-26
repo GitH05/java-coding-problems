@@ -1,4 +1,5 @@
 void main() {
+    
     String name = "Developer";
     int year = 2026;
 
@@ -9,4 +10,5 @@ void main() {
     if (year >= 2025) {
         IO.println("You are using a modern Java version!");
     }
+
 }
