@@ -1,4 +1,3 @@
-
 class FileDownload extends Thread {
     private String fileName;
 
