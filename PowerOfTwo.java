@@ -39,7 +39,6 @@ public class PowerOfTwo {
         } else {
             System.out.println(n + " is not a power of 2.");
         }
-
         sc.close();
     }
 }
