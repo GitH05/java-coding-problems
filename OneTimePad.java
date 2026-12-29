@@ -1,7 +1,6 @@
 import java.util.Scanner;
 
 public class OneTimePad {
-    
     // Method to encrypt the message using the key
     public static String encrypt(String message, String key) {
         StringBuilder encryptedText = new StringBuilder();
