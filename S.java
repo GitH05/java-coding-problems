@@ -13,5 +13,4 @@ public static void main(String[] args)
 String s = "java is ppowerful, JAVA is secure, java object oriented programming language, Java have a large community support.";
 System.out.print(splitMethod(s));
 }
-
 }
