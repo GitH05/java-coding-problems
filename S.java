@@ -1,5 +1,4 @@
 public class S {
-
 public static String splitMethod(String str) {
 String words[] = str.replaceAll("[^a-zA-Z ]", "").split(" ");
 int count = 0;
